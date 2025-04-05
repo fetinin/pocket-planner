@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import { page } from '$app/stores';
 	import { pb } from '$lib/store/pb';
 	import { onDestroy, onMount } from 'svelte';
-	import type { ActionData, PageServerData } from './$types';
-	import { Collections, type RoomsTasksResponse, RoomsVotersRoleOptions } from '$lib/store/types';
-	import type { RoomsVotersResponse } from '$lib/store/types';
+	import type { ActionData } from './$types';
+import type { PageData } from './$types';
+	import { Collections, type RoomsTasksResponse, type RoomsVotersResponse, RoomsVotersRoleOptions } from '$lib/store/types';
 	import type { UnsubscribeFunc } from 'pocketbase';
 	import { enhance } from '$app/forms';
 	import Avatar from './Avatar.svelte';
@@ -15,11 +14,32 @@
 	import { handleTasksUpdate, handleVotersUpdate } from './subscription_handlers';
 	import CopyOnClick from './CopyOnClick.svelte';
 	import VoteStats from './VoteStats.svelte';
-	import type { Voter } from './+page.server';
+	import type { Task, Voter } from './+page.server';
 
-	export let data: PageServerData;
-	export let voters = data.voters;
-	export let myVote = voters.find((v) => v.id == data.user.id)?.vote;
+	export let data: PageData;
+	type Room = {
+		id: string;
+		creator_id: string;
+		public_id: string;
+	};
+
+	type User = {
+		id: string;
+		nickname: string;
+		isRoomAdmin: boolean;
+	};
+
+	type PageData = {
+		room: Room;
+		user: User;
+		voters: Voter[];
+		tasks: Task[];
+	};
+	export let voters: Voter[] = data.voters;
+	export let myVote: number | undefined = voters.find((v) => v.id === data.user.id)?.vote;
+	let currentTask: Task | undefined;
+	let votesByRole: Map<RoomsVotersRoleOptions, number[]>;
+
 	$: currentTask = data.tasks.length ? data.tasks.at(-1) : undefined;
 	$: votesByRole = mapVotesByRole(voters);
 
@@ -28,16 +48,16 @@
 
 	export const voteOptions = [1, 2, 3, 4, 6, 8, 12, 16, 20, 24, 32, 40, 100500];
 
-	export const roles: RoomsVotersRoleOptions[] = [
+	const roles: RoomsVotersRoleOptions[] = [
 		RoomsVotersRoleOptions.dev,
 		RoomsVotersRoleOptions.qa,
 		RoomsVotersRoleOptions.observer
 	];
-	export let myRole = voters.find((v) => v.id == data.user.id)?.role;
+	export let myRole: RoomsVotersRoleOptions | undefined = voters.find((v) => v.id === data.user.id)?.role;
 	export let showRoleSelect = !myRole;
 
 	function mapVotesByRole(voters: Voter[]) {
-		const votesByRole = new Map<keyof typeof RoomsVotersRoleOptions, number[]>();
+		const votesByRole = new Map<RoomsVotersRoleOptions, number[]>();
 
 		for (const voter of voters) {
 			if (!voter.vote || !voter.role) continue;
@@ -75,7 +95,10 @@
 			return;
 		}
 
-		(e.target as HTMLFormElement).form.submit();
+		const target = e.target as HTMLTextAreaElement;
+		if (target.form) {
+			target.form.submit();
+		}
 	}
 
 	onMount(async () => {
@@ -223,7 +246,7 @@
 								id="content"
 								placeholder="e.g. Add new shopping cart handler"
 								on:keypress={submitOnAltEnter}
-							/>
+							></textarea>
 							{#if form?.addTask?.error?.description}<p class="has-text-danger">
 									Enter task description
 								</p>{/if}
