@@ -3,7 +3,7 @@
 	import { pb } from '$lib/store/pb';
 	import { onDestroy, onMount } from 'svelte';
 	import type { ActionData } from './$types';
-import type { PageData } from './$types';
+	import { page } from '$app/state';
 	import { Collections, type RoomsTasksResponse, type RoomsVotersResponse, RoomsVotersRoleOptions } from '$lib/store/types';
 	import type { UnsubscribeFunc } from 'pocketbase';
 	import { enhance } from '$app/forms';
@@ -136,7 +136,7 @@ import type { PageData } from './$types';
 <div class="columns">
 	<div class="column">
 		<h1>
-			Room: <CopyOnClick content={$page.params.slug} textToCopy={$page.url.href} />
+			Room: <CopyOnClick content={page.params.slug || ''} textToCopy={page.url.href} />
 		</h1>
 	</div>
 </div>

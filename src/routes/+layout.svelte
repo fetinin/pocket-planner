@@ -1,5 +1,5 @@
 <script>
-	// import '../app.scss';
+	import 'bulma/css/bulma.css';
 	import Navbar from '$lib/components/Navbar.svelte';
 </script>
 

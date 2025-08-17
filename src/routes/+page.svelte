@@ -7,15 +7,17 @@
 	<div class="column is-offset-one-quarter is-three-fifths is-flex is-align-items-center">
 		<div class="container is-flex is-justify-content-center">
 			<div class="box notification is-primary">
-				<p>Join room</p>
+				<p class="has-text-white">Join room</p>
 				<!-- todo: if room not exist, do not redirect and write error in form -->
 				<div class="columns mb-0" style="height: auto;">
 					<div class="column">
 						<form action="/room/{roomNumber}">
 							<div class="columns">
-								<div class="column is-two-third pr-0">
+								<div class="column is-two-third pr-0 ">
 									<input
-										class="input"
+										id="roomNumber"
+										class="input has-background-light has-text-black"
+										style="--bulma-input-placeholder-color: grey;"
 										type="text"
 										inputmode="numeric"
 										bind:value={roomNumber}
@@ -29,7 +31,7 @@
 						</form>
 					</div>
 				</div>
-				<p class="mb-3">- Or -</p>
+				<p class="mb-3 has-text-white">- Or -</p>
 				<div class="columns">
 					<div class="column">
 						<form action="/?/createNewRoom" method="POST" use:enhance>
